@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyTask — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161820;
+    --bg3: #1e2030;
+    --border: #2a2d3e;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --text1: #e2e4f0;
+    --text2: #a0a3b8;
+    --text3: #5a5d72;
+    --red: #f87171;
+    --green: #4ade80;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text1);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start; /* allow scroll on small screens */
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+    /* NO overflow:hidden — that was cutting off the form */
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,106,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(167,139,250,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(124,106,247,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-dots {
+    position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+  }
+  .bg-dots span {
+    position: absolute; width: 3px; height: 3px;
+    border-radius: 50%; background: var(--accent);
+    opacity: 0; animation: floatDot linear infinite;
+  }
+  @keyframes floatDot {
+    0%   { opacity: 0; transform: translateY(0) scale(1); }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.1; }
+    100% { opacity: 0; transform: translateY(-120vh) scale(0.5); }
+  }
+
+  .wrapper {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 440px;
+    animation: slideUp 0.5s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,106,247,0.08);
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,106,247,0.5), transparent);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 28px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff;
+    box-shadow: 0 4px 16px rgba(124,106,247,0.4);
+  }
+  .logo-text {
+    font-size: 20px; font-weight: 700;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .heading { margin-bottom: 6px; }
+  .heading h1 { font-size: 24px; font-weight: 700; color: var(--text1); }
+  .heading p  { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px; margin: 24px 0 20px;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px; border: none; border-radius: 7px;
+    background: transparent; color: var(--text2);
+    font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 2px 12px rgba(124,106,247,0.4);
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text2); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .form-control {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px; color: var(--text1);
+    font-family: 'Sora', sans-serif; font-size: 14px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  }
+  .form-control::placeholder { color: var(--text3); }
+
+  .pw-wrap { position: relative; }
+  .pw-wrap .form-control { padding-right: 42px; }
+  .pw-toggle {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 14px; padding: 4px; transition: color 0.2s;
+  }
+  .pw-toggle:hover { color: var(--text2); }
+
+  .form-error {
+    font-size: 12px; color: var(--red);
+    margin-top: 4px; display: none; align-items: center; gap: 5px;
+  }
+  .form-error.show { display: flex; }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin: 20px 0;
+    color: var(--text3); font-size: 12px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .btn {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; box-shadow: 0 4px 20px rgba(124,106,247,0.35);
+    margin-top: 6px;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(124,106,247,0.5);
+  }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-google {
+    background: var(--bg3); border: 1px solid var(--border); color: var(--text1);
+  }
+  .btn-google:hover:not(:disabled) {
+    background: var(--bg); border-color: var(--text3); transform: translateY(-1px);
+  }
+  .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-google .google-icon { width: 18px; height: 18px; }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.6s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .forgot-link {
+    display: block; text-align: right; font-size: 12px;
+    color: var(--accent2); text-decoration: none;
+    margin-top: -8px; margin-bottom: 4px; cursor: pointer; transition: color 0.2s;
+  }
+  .forgot-link:hover { color: var(--accent); }
+
+  .toast-container {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    z-index: 100; display: flex; flex-direction: column; gap: 8px;
+    align-items: center; pointer-events: none;
+  }
+  .toast {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 18px; font-size: 13px;
+    color: var(--text1); box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: toastIn 0.3s ease both; white-space: nowrap;
+  }
+  .toast.out { animation: toastOut 0.3s ease both; }
+  .toast.success { border-color: rgba(74,222,128,0.3); }
+  .toast.error   { border-color: rgba(248,113,113,0.3); }
+  @keyframes toastIn  { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateY(-6px); } }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .reset-notice {
+    background: rgba(124,106,247,0.08); border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--text2);
+    line-height: 1.5; margin-bottom: 16px; display: none;
+  }
+  .reset-notice.show { display: block; }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text2); cursor: pointer;
+    margin-bottom: 20px; transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--accent2); }
+
+  /* On small screens ensure full card is reachable */
+  @media (max-height: 700px) {
+    body { align-items: flex-start; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-dots" id="bg-dots"></div>
+
+<div class="wrapper">
+  <div class="card">
+
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-check-double"></i></div>
+      <span class="logo-text">MyTask</span>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div class="screen active" id="screen-auth">
+      <div class="heading">
+        <h1 id="auth-heading">Welcome back</h1>
+        <p id="auth-subheading">Sign in to continue to MyTask</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- Google -->
+      <button class="btn btn-google" id="google-btn" onclick="handleGoogleSignIn()">
+        <svg class="google-icon" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          <path fill="none" d="M0 0h48v48H0z"/>
+        </svg>
+        Continue with Google
+        <div class="spinner" id="google-spinner"></div>
+      </button>
+
+      <div class="divider">or</div>
+
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="login-email" placeholder="you@example.com" autocomplete="email">
+          <div class="form-error" id="login-email-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input type="password" class="form-control" id="login-pw" placeholder="••••••••" autocomplete="current-password">
+            <button class="pw-toggle" onclick="togglePw('login-pw', this)" tabindex="-1"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="form-error" id="login-pw-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <span class="forgot-link" onclick="showForgot()">Forgot password?</span>
+        <button class="btn btn-primary" id="login-btn" onclick="emailSignIn()">
+          <span>Sign In</span>
+          <div class="spinner" id="login-spinner"></div>
+        </button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="reg-name" placeholder="Jane Smith" autocomplete="name">
+          <div class="form-error" id="reg-name-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="reg-email" placeholder="you@example.com" autocomplete="email">
+          <div class="form-error" id="reg-email-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input type="password" class="form-control" id="reg-pw" placeholder="Min. 6 characters" autocomplete="new-password">
+            <button class="pw-toggle" onclick="togglePw('reg-pw', this)" tabindex="-1"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="form-error" id="reg-pw-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" class="form-control" id="reg-pw2" placeholder="Re-enter password" autocomplete="new-password">
+            <button class="pw-toggle" onclick="togglePw('reg-pw2', this)" tabindex="-1"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="form-error" id="reg-pw2-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+        </div>
+        <!-- ✅ THIS BUTTON IS NOW ALWAYS VISIBLE -->
+        <button class="btn btn-primary" id="reg-btn" onclick="emailRegister()">
+          <span>Create Account</span>
+          <div class="spinner" id="reg-spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD SCREEN -->
+    <div class="screen" id="screen-forgot">
+      <span class="back-link" onclick="showAuth()"><i class="fas fa-arrow-left"></i> Back to sign in</span>
+      <div class="heading">
+        <h1>Reset Password</h1>
+        <p>We'll send a reset link to your email</p>
+      </div>
+      <div class="reset-notice" id="reset-notice"></div>
+      <div class="form-group" style="margin-top:20px">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" id="forgot-email" placeholder="you@example.com">
+        <div class="form-error" id="forgot-err"><i class="fas fa-circle-exclamation"></i><span></span></div>
+      </div>
+      <button class="btn btn-primary" id="forgot-btn" onclick="sendReset()">
+        <span>Send Reset Link</span>
+        <div class="spinner" id="forgot-spinner"></div>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Firebase SDK (module) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signInWithPopup,
+    GoogleAuthProvider,
+    sendPasswordResetEmail,
+    updateProfile,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC-blXnhypi_C6GquNyN_bRP-xVP0yIDGw",
+    authDomain: "task-management-e7b61.firebaseapp.com",
+    projectId: "task-management-e7b61",
+    storageBucket: "task-management-e7b61.firebasestorage.app",
+    messagingSenderId: "937466395670",
+    appId: "1:937466395670:web:b24c53d26d5590a97b4937"
+  };
+
+  const app            = initializeApp(firebaseConfig);
+  const auth           = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
+
+  // Redirect if already logged in
+  onAuthStateChanged(auth, user => {
+    if (user) window.location.href = 'index.html';
+  });
+
+  // ── Expose ALL firebase functions globally ──
+
+  window._fbGoogleSignIn = async () => {
+    setLoading('google-btn', 'google-spinner', true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      // onAuthStateChanged will redirect
+    } catch (e) {
+      setLoading('google-btn', 'google-spinner', false);
+      if (e.code !== 'auth/popup-closed-by-user') {
+        showToast('❌ ' + friendlyError(e.code), 'error');
+      }
+    }
+  };
+
+  window._fbEmailSignIn = async (email, pw) => {
+    setLoading('login-btn', 'login-spinner', true);
+    try {
+      await signInWithEmailAndPassword(auth, email, pw);
+      // redirect handled by onAuthStateChanged
+    } catch (e) {
+      setLoading('login-btn', 'login-spinner', false);
+      return e.code;
+    }
+  };
+
+  window._fbEmailRegister = async (name, email, pw) => {
+    setLoading('reg-btn', 'reg-spinner', true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pw);
+      await updateProfile(cred.user, { displayName: name });
+      // redirect handled by onAuthStateChanged
+    } catch (e) {
+      setLoading('reg-btn', 'reg-spinner', false);
+      return e.code;
+    }
+  };
+
+  window._fbSendReset = async (email) => {
+    setLoading('forgot-btn', 'forgot-spinner', true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setLoading('forgot-btn', 'forgot-spinner', false);
+      return null;
+    } catch (e) {
+      setLoading('forgot-btn', 'forgot-spinner', false);
+      return e.code;
+    }
+  };
+
+  // ── Helpers ──
+  function setLoading(btnId, spinnerId, on) {
+    const btn = document.getElementById(btnId);
+    const sp  = document.getElementById(spinnerId);
+    if (!btn || !sp) return;
+    btn.disabled      = on;
+    sp.style.display  = on ? 'block' : 'none';
+  }
+
+  function friendlyError(code) {
+    const map = {
+      'auth/user-not-found':        'No account found with this email.',
+      'auth/wrong-password':        'Incorrect password. Try again.',
+      'auth/invalid-credential':    'Invalid email or password.',
+      'auth/email-already-in-use':  'This email is already registered.',
+      'auth/weak-password':         'Password must be at least 6 characters.',
+      'auth/invalid-email':         'Please enter a valid email address.',
+      'auth/too-many-requests':     'Too many attempts. Please wait and try again.',
+      'auth/popup-closed-by-user':  'Sign-in popup was closed.',
+      'auth/popup-blocked':         'Popup blocked by browser. Please allow popups for this site.',
+      'auth/network-request-failed':'Network error. Check your connection.',
+      'auth/unauthorized-domain':   'This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.',
+    };
+    return map[code] || `Error: ${code}`;
+  }
+  window._fbFriendlyError = friendlyError;
+</script>
+
+<!-- UI Logic (plain script — no module scope issues) -->
+<script>
+  let activeTab = 'login';
+
+  // Called by Google button — waits for module to load
+  function handleGoogleSignIn() {
+    if (typeof window._fbGoogleSignIn === 'function') {
+      window._fbGoogleSignIn();
+    } else {
+      showToast('⚠️ Still loading, please try again', 'error');
+    }
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('login-form').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+    document.getElementById('auth-heading').textContent    = tab === 'login' ? 'Welcome back' : 'Create account';
+    document.getElementById('auth-subheading').textContent = tab === 'login' ? 'Sign in to continue to MyTask' : 'Start organizing your tasks today';
+    clearErrors();
+  }
+
+  function showForgot() {
+    document.getElementById('screen-auth').classList.remove('active');
+    document.getElementById('screen-forgot').classList.add('active');
+    document.getElementById('reset-notice').classList.remove('show');
+    document.getElementById('forgot-email').value = '';
+    clearErrors();
+  }
+
+  function showAuth() {
+    document.getElementById('screen-forgot').classList.remove('active');
+    document.getElementById('screen-auth').classList.add('active');
+    clearErrors();
+  }
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon  = btn.querySelector('i');
+    if (input.type === 'password') { input.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else                           { input.type = 'password'; icon.className = 'fas fa-eye'; }
+  }
+
+  function showErr(id, msg) {
+    const el = document.getElementById(id);
+    el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+  }
+  function clearErr(id)  { document.getElementById(id).classList.remove('show'); }
+  function clearErrors() { document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show')); }
+
+  async function emailSignIn() {
+    clearErrors();
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-pw').value;
+    let valid = true;
+    if (!email) { showErr('login-email-err', 'Email is required'); valid = false; }
+    if (!pw)    { showErr('login-pw-err', 'Password is required'); valid = false; }
+    if (!valid) return;
+    const errCode = await window._fbEmailSignIn(email, pw);
+    if (errCode) showErr('login-pw-err', window._fbFriendlyError(errCode));
+  }
+
+  async function emailRegister() {
+    clearErrors();
+    const name  = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pw    = document.getElementById('reg-pw').value;
+    const pw2   = document.getElementById('reg-pw2').value;
+    let valid = true;
+    if (!name)          { showErr('reg-name-err', 'Please enter your name'); valid = false; }
+    if (!email)         { showErr('reg-email-err', 'Email is required'); valid = false; }
+    if (!pw)            { showErr('reg-pw-err', 'Password is required'); valid = false; }
+    else if (pw.length < 6) { showErr('reg-pw-err', 'Min. 6 characters'); valid = false; }
+    if (pw !== pw2)     { showErr('reg-pw2-err', 'Passwords do not match'); valid = false; }
+    if (!valid) return;
+    const errCode = await window._fbEmailRegister(name, email, pw);
+    if (errCode) showErr('reg-email-err', window._fbFriendlyError(errCode));
+  }
+
+  async function sendReset() {
+    clearErrors();
+    const email = document.getElementById('forgot-email').value.trim();
+    if (!email) { showErr('forgot-err', 'Please enter your email'); return; }
+    const errCode = await window._fbSendReset(email);
+    if (errCode) {
+      showErr('forgot-err', window._fbFriendlyError(errCode));
+    } else {
+      const notice = document.getElementById('reset-notice');
+      notice.textContent = `✅ Reset link sent to ${email}. Check your inbox (and spam folder).`;
+      notice.classList.add('show');
+      document.getElementById('forgot-email').value = '';
+      showToast('📧 Check your email!', 'success');
+    }
+  }
+
+  function showToast(msg, type = '', duration = 3000) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type ? ' ' + type : '');
+    toast.innerHTML = msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('out');
+      toast.addEventListener('animationend', () => toast.remove(), { once: true });
+    }, duration);
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const screen = document.querySelector('.screen.active')?.id;
+    if (screen === 'screen-auth') {
+      if (activeTab === 'login') emailSignIn();
+      else emailRegister();
+    } else if (screen === 'screen-forgot') {
+      sendReset();
+    }
+  });
+
+  // Background dots
+  const dotsContainer = document.getElementById('bg-dots');
+  for (let i = 0; i < 18; i++) {
+    const dot = document.createElement('span');
+    dot.style.cssText = `left:${Math.random()*100}%;top:${80+Math.random()*20}%;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s;opacity:0;`;
+    dotsContainer.appendChild(dot);
+  }
+</script>
+</body>
+</html>
